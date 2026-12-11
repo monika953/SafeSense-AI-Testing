@@ -1,0 +1,13 @@
+node_modules/
+playwright-report/
+test-results/
+test-results.csv
+.last-run.json
+playwright/.auth/
+.env
+.env.*
+*.log
+*backup*.txt
+safesense-before-update.txt
+tests/safesense-batch*.spec.js
+tests/safesense.spec.js
