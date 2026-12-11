@@ -20,25 +20,18 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
-          node-version: 22
+          node-version: 24
 
       - name: Install dependencies
         run: npm ci
 
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
-
-      - name: Verify credentials
-        run: |
-          if [ -z "$SAFESENSE_EMAIL" ] || [ -z "$SAFESENSE_PASSWORD" ]; then
-            echo "SafeSense credentials are missing"
-            exit 1
-          fi
 
       - name: Verify test code
         run: node --check tests/safesense-final.spec.js
@@ -49,9 +42,13 @@ jobs:
       - name: Execute all 300 test cases
         run: npx playwright test tests/safesense-final.spec.js --workers=1 --trace off
 
+      - name: Locate CSV reports
+        if: always()
+        run: find . -name "*.csv" -not -path "./node_modules/*"
+
       - name: Upload HTML report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: SafeSense-HTML-Report
           path: playwright-report/
@@ -59,8 +56,11 @@ jobs:
 
       - name: Upload CSV report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: SafeSense-CSV-Report
-          path: test-results.csv
+          path: |
+            **/*.csv
+            !node_modules/**
           retention-days: 30
+          if-no-files-found: warn
