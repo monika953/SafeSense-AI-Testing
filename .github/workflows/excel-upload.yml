@@ -1,0 +1,23 @@
+name: Excel Test Reports
+
+on:
+  workflow_dispatch:
+  push:
+
+jobs:
+  upload-excel:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Upload Excel Sheets
+        uses: actions/upload-artifact@v4
+        with:
+          name: Excel-Test-Reports
+          path: |
+            **/*.xlsx
+            **/*.xls
+            **/*.csv
+          if-no-files-found: error
